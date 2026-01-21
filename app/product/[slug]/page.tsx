@@ -161,7 +161,7 @@ export default function ProductDetailPage() {
         <IngredientsGallery />
 
         {/* Add to Cart Button - Desktop: Sticky Bottom Right */}
-        <AddToCartButton product={product} />
+        <AddToCartButton />
 
         {/* Mobile: Sticky Bottom Bar with Safe Area */}
         <MobileBottomBar
