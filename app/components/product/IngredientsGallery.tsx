@@ -31,34 +31,32 @@ export default function IngredientsGallery() {
       if (!containerRef.current) return;
 
       ctx = gsap.context(() => {
-        // Float each ingredient upward with parallax effect
+        // Float each ingredient with subtle parallax effect
         ingredients.forEach((_, index) => {
           const element = containerRef.current?.querySelector(
             `[data-ingredient="${index}"]`
           );
 
           if (element) {
-            // Set initial state immediately
-            gsap.set(element, {
-              y: 100,
-              opacity: 1,
-              rotation: -15 + Math.random() * 30,
-            });
-
-            // Then animate on scroll
-            gsap.to(element, {
-              y: -200 - index * 60,
-              rotation: -5 + Math.random() * 10,
-              ease: 'none',
-              scrollTrigger: {
-                trigger: containerRef.current,
-                start: 'top bottom',
-                end: 'bottom top',
-                scrub: 1 + index * 0.2,
-                invalidateOnRefresh: true,
-                markers: false,
+            // Animate with subtle upward float as you scroll
+            gsap.fromTo(
+              element,
+              {
+                y: 50,
               },
-            });
+              {
+                y: -50 - index * 20,
+                ease: 'none',
+                scrollTrigger: {
+                  trigger: containerRef.current,
+                  start: 'top 80%',
+                  end: 'bottom 20%',
+                  scrub: 1,
+                  invalidateOnRefresh: true,
+                  markers: false,
+                },
+              }
+            );
           }
         });
       }, containerRef);
@@ -70,6 +68,7 @@ export default function IngredientsGallery() {
     return () => {
       clearTimeout(timer);
       ctx?.revert();
+      ScrollTrigger.getAll().forEach(trigger => trigger.kill());
     };
   }, []);
 
