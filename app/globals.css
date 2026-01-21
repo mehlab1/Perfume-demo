@@ -102,9 +102,15 @@ a, button, input, select, textarea {
   }
 }
 
-/* Prevent overscroll bounce on iOS for better swipe experience */
+/* Smooth scrolling on mobile */
 @media (max-width: 768px) {
-  html, body {
-    overscroll-behavior-y: contain;
+  html {
+    scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch;
+  }
+  
+  body {
+    overflow-x: hidden;
+    overflow-y: auto;
   }
 }
