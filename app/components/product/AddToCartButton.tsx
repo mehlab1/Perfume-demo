@@ -32,12 +32,12 @@ export default function AddToCartButton() {
 
   return (
     <>
-      {/* Sticky Button */}
+      {/* Sticky Button - Desktop Only */}
       <motion.div
         initial={{ opacity: 0, y: 100 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6, delay: 0.5 }}
-        className="fixed bottom-8 right-8 z-50"
+        className="hidden md:block fixed bottom-8 right-8 z-50"
       >
         <button
           ref={buttonRef}

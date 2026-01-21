@@ -7,9 +7,34 @@ export default function Overlay() {
   const [targetPosition, setTargetPosition] = useState({ x: 0, y: 0 });
   const [isVisible, setIsVisible] = useState(true);
   const [isMagnetic, setIsMagnetic] = useState(false);
+  const [isTouchDevice, setIsTouchDevice] = useState(false);
+  const [grainFrequency, setGrainFrequency] = useState(0.9);
   const magneticElementRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
+    // Detect touch device and adjust grain
+    const checkDevice = () => {
+      const hasTouch = 
+        'ontouchstart' in window || 
+        navigator.maxTouchPoints > 0 ||
+        window.matchMedia('(pointer: coarse)').matches;
+      setIsTouchDevice(hasTouch);
+      
+      // Lower grain frequency on mobile to save GPU/battery
+      const isMobile = window.innerWidth < 768;
+      setGrainFrequency(isMobile ? 0.5 : 0.9);
+    };
+
+    checkDevice();
+    window.addEventListener('resize', checkDevice);
+
+    return () => window.removeEventListener('resize', checkDevice);
+  }, []);
+
+  useEffect(() => {
+    // Don't track mouse on touch devices
+    if (isTouchDevice) return;
+
     const handleMouseMove = (e: MouseEvent) => {
       // Check for magnetic elements
       const target = e.target as HTMLElement;
@@ -58,7 +83,7 @@ export default function Overlay() {
       document.removeEventListener('mouseleave', handleMouseLeave);
       document.removeEventListener('mouseenter', handleMouseEnter);
     };
-  }, []);
+  }, [isTouchDevice]);
 
   return (
     <>
@@ -74,8 +99,8 @@ export default function Overlay() {
         <filter id="grain">
           <feTurbulence
             type="fractalNoise"
-            baseFrequency="0.9"
-            numOctaves="4"
+            baseFrequency={grainFrequency}
+            numOctaves={grainFrequency < 0.7 ? 3 : 4}
             stitchTiles="stitch"
           />
           <feColorMatrix type="saturate" values="0" />
@@ -84,42 +109,46 @@ export default function Overlay() {
         <rect width="100%" height="100%" filter="url(#grain)" />
       </svg>
 
-      {/* Red Ring Cursor - with magnetic effect */}
-      <motion.div
-        className="fixed top-0 left-0 pointer-events-none z-[9998] mix-blend-difference"
-        animate={{
-          x: targetPosition.x - 16,
-          y: targetPosition.y - 16,
-          opacity: isVisible ? 1 : 0,
-          scale: isMagnetic ? 1.5 : 1,
-        }}
-        transition={{
-          type: "spring",
-          stiffness: isMagnetic ? 300 : 500,
-          damping: isMagnetic ? 20 : 28,
-          mass: 0.5,
-        }}
-      >
-        <div className="w-8 h-8 rounded-full border-2 border-red" />
-      </motion.div>
+      {/* Red Ring Cursor - Hidden on touch devices */}
+      {!isTouchDevice && (
+        <>
+          <motion.div
+            className="fixed top-0 left-0 pointer-events-none z-[9998] mix-blend-difference"
+            animate={{
+              x: targetPosition.x - 16,
+              y: targetPosition.y - 16,
+              opacity: isVisible ? 1 : 0,
+              scale: isMagnetic ? 1.5 : 1,
+            }}
+            transition={{
+              type: "spring",
+              stiffness: isMagnetic ? 300 : 500,
+              damping: isMagnetic ? 20 : 28,
+              mass: 0.5,
+            }}
+          >
+            <div className="w-8 h-8 rounded-full border-2 border-red" />
+          </motion.div>
 
-      {/* Inner Dot */}
-      <motion.div
-        className="fixed top-0 left-0 pointer-events-none z-[9998] mix-blend-difference"
-        animate={{
-          x: targetPosition.x - 3,
-          y: targetPosition.y - 3,
-          opacity: isVisible ? 1 : 0,
-        }}
-        transition={{
-          type: "spring",
-          stiffness: 1000,
-          damping: 35,
-          mass: 0.3,
-        }}
-      >
-        <div className="w-1.5 h-1.5 rounded-full bg-red" />
-      </motion.div>
+          {/* Inner Dot */}
+          <motion.div
+            className="fixed top-0 left-0 pointer-events-none z-[9998] mix-blend-difference"
+            animate={{
+              x: targetPosition.x - 3,
+              y: targetPosition.y - 3,
+              opacity: isVisible ? 1 : 0,
+            }}
+            transition={{
+              type: "spring",
+              stiffness: 1000,
+              damping: 35,
+              mass: 0.3,
+            }}
+          >
+            <div className="w-1.5 h-1.5 rounded-full bg-red" />
+          </motion.div>
+        </>
+      )}
     </>
   );
 }

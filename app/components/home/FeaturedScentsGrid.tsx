@@ -44,7 +44,7 @@ export default function FeaturedScentsGrid() {
   ];
 
   return (
-    <section className="min-h-screen bg-black py-20 px-4">
+    <section className="min-h-screen bg-black py-20 px-4" data-featured-scents>
       <div className="max-w-7xl mx-auto">
         {/* Section Title */}
         <motion.div
@@ -73,6 +73,7 @@ export default function FeaturedScentsGrid() {
                 transition={{ duration: 0.6, delay: index * 0.1 }}
                 onHoverStart={() => setHoveredIndex(index)}
                 onHoverEnd={() => setHoveredIndex(null)}
+                data-ripple
                 className={`
                   relative overflow-hidden rounded-lg cursor-pointer group
                   ${product.size === 'large' ? 'md:row-span-2' : 'md:row-span-1'}
@@ -103,6 +104,7 @@ export default function FeaturedScentsGrid() {
                       fill
                       className="object-contain p-12"
                       priority={index < 2}
+                      sizes="(max-width: 768px) 90vw, (max-width: 1024px) 45vw, 600px"
                     />
                   </motion.div>
                 </div>

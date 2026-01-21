@@ -90,3 +90,21 @@ video {
 a, button, input, select, textarea {
   cursor: none !important;
 }
+
+/* Mobile viewport settings for iPhone notch/home bar */
+@supports (padding: env(safe-area-inset-bottom)) {
+  html {
+    padding-top: env(safe-area-inset-top);
+  }
+  
+  body {
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+}
+
+/* Prevent overscroll bounce on iOS for better swipe experience */
+@media (max-width: 768px) {
+  html, body {
+    overscroll-behavior-y: contain;
+  }
+}

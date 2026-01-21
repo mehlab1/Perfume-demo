@@ -49,7 +49,7 @@ export default function ProductHero({ product }: ProductHeroProps) {
                 className="object-contain drop-shadow-2xl"
                 priority
                 unoptimized
-                sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 600px"
+                sizes="(max-width: 768px) 50vw, (max-width: 1024px) 40vw, 600px"
               />
             </motion.div>
           </div>
@@ -140,7 +140,7 @@ export default function ProductHero({ product }: ProductHeroProps) {
                 className="object-contain drop-shadow-2xl"
                 priority
                 unoptimized
-                sizes="100vw"
+                sizes="(max-width: 768px) 80vw, 400px"
               />
             </motion.div>
           </div>

@@ -24,33 +24,35 @@ export default function IngredientsGallery() {
   useEffect(() => {
     if (!containerRef.current) return;
 
+    const container = containerRef.current; // Store ref value
     let ctx: gsap.Context | null = null;
 
     // Wait for Lenis to initialize and DOM to be ready
     const timer = setTimeout(() => {
-      if (!containerRef.current) return;
+      if (!container) return;
 
       ctx = gsap.context(() => {
         // Float each ingredient with subtle parallax effect
         ingredients.forEach((_, index) => {
-          const element = containerRef.current?.querySelector(
+          const element = container.querySelector(
             `[data-ingredient="${index}"]`
           );
 
           if (element) {
             // Animate with subtle upward float as you scroll
+            // Keep the animation range smaller to prevent vanishing
             gsap.fromTo(
               element,
               {
-                y: 50,
+                y: 30,
               },
               {
-                y: -50 - index * 20,
+                y: -30,
                 ease: 'none',
                 scrollTrigger: {
-                  trigger: containerRef.current,
-                  start: 'top 80%',
-                  end: 'bottom 20%',
+                  trigger: container,
+                  start: 'top bottom',
+                  end: 'bottom top',
                   scrub: 1,
                   invalidateOnRefresh: true,
                   markers: false,
@@ -59,7 +61,7 @@ export default function IngredientsGallery() {
             );
           }
         });
-      }, containerRef);
+      }, container);
 
       // Refresh ScrollTrigger after setup
       ScrollTrigger.refresh();
@@ -67,8 +69,15 @@ export default function IngredientsGallery() {
 
     return () => {
       clearTimeout(timer);
-      ctx?.revert();
-      ScrollTrigger.getAll().forEach(trigger => trigger.kill());
+      if (ctx) {
+        ctx.revert();
+      }
+      // Only kill ScrollTriggers related to this component
+      ScrollTrigger.getAll().forEach(trigger => {
+        if (trigger.vars.trigger === container) {
+          trigger.kill();
+        }
+      });
     };
   }, []);
 

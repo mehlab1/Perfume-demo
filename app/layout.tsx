@@ -3,6 +3,7 @@ import { Playfair_Display, Inter, Amiri } from "next/font/google";
 import "./globals.css";
 import SmoothScroll from "./components/SmoothScroll";
 import Overlay from "./components/Overlay";
+import TouchRipple from "./components/TouchRipple";
 import AnimatePresenceWrapper from "./components/AnimatePresenceWrapper";
 
 const playfairDisplay = Playfair_Display({
@@ -29,6 +30,7 @@ const amiri = Amiri({
 export const metadata: Metadata = {
   title: "Perfume Demo",
   description: "Next.js App with GSAP, Framer Motion, and Lenis",
+  viewport: "width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover",
 };
 
 export default function RootLayout({
@@ -43,6 +45,7 @@ export default function RootLayout({
         style={{ cursor: 'none' }}
       >
         <Overlay />
+        <TouchRipple />
         <SmoothScroll>
           <AnimatePresenceWrapper>
             {children}

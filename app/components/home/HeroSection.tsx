@@ -30,6 +30,14 @@ export default function HeroSection() {
     return () => window.removeEventListener('mousemove', handleMouseMove);
   }, []);
 
+  const handleExploreClick = () => {
+    // Scroll to Featured Scents Grid section
+    const featuredSection = document.querySelector('[data-featured-scents]');
+    if (featuredSection) {
+      featuredSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  };
+
   return (
     <section
       ref={sectionRef}
@@ -62,6 +70,7 @@ export default function HeroSection() {
             </p>
             <motion.button
               data-magnetic
+              onClick={handleExploreClick}
               whileHover={{ scale: 1.05 }}
               whileTap={{ scale: 0.95 }}
               className="px-8 py-4 bg-black text-white rounded-lg hover:bg-red transition-all duration-300"
