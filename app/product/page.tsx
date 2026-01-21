@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { motion, useMotionValue, useSpring } from 'framer-motion';
+import { motion } from 'framer-motion';
 import Link from 'next/link';
 import Image from 'next/image';
 import PageTransition from '../components/PageTransition';
@@ -14,16 +14,8 @@ if (typeof window !== 'undefined') {
 
 export default function CollectionPage() {
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
-  const [hoveredCardRect, setHoveredCardRect] = useState<DOMRect | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
-
-  // Magnetic cursor tracking for Quick View button
-  const mouseX = useMotionValue(0);
-  const mouseY = useMotionValue(0);
-  const springConfig = { damping: 20, stiffness: 200, mass: 0.5 };
-  const magneticX = useSpring(mouseX, springConfig);
-  const magneticY = useSpring(mouseY, springConfig);
 
   const products = [
     {
@@ -128,42 +120,12 @@ export default function CollectionPage() {
     };
   }, []);
 
-  // Prompt 25: Magnetic Quick View - Button follows cursor inside card
-  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>, index: number) => {
-    if (hoveredIndex === index && hoveredCardRect) {
-      const x = e.clientX - hoveredCardRect.left;
-      const y = e.clientY - hoveredCardRect.top;
-      
-      // Magnetic pull toward cursor
-      const centerX = hoveredCardRect.width / 2;
-      const centerY = hoveredCardRect.height / 2;
-      
-      const deltaX = x - centerX;
-      const deltaY = y - centerY;
-      
-      // Limit magnetic range
-      const maxDistance = 150;
-      const distance = Math.sqrt(deltaX * deltaX + deltaY * deltaY);
-      const factor = Math.min(distance / maxDistance, 1);
-      
-      mouseX.set(deltaX * factor * 0.3);
-      mouseY.set(deltaY * factor * 0.3);
-    }
-  };
-
   const handleMouseEnter = (index: number) => {
     setHoveredIndex(index);
-    const rect = cardRefs.current[index]?.getBoundingClientRect();
-    if (rect) setHoveredCardRect(rect);
-    mouseX.set(0);
-    mouseY.set(0);
   };
 
   const handleMouseLeave = () => {
     setHoveredIndex(null);
-    setHoveredCardRect(null);
-    mouseX.set(0);
-    mouseY.set(0);
   };
 
   return (
@@ -225,22 +187,24 @@ export default function CollectionPage() {
                 <motion.div
                   ref={(el) => { cardRefs.current[index] = el; }}
                   data-product-card
-                  onMouseMove={(e) => handleMouseMove(e, index)}
                   onMouseEnter={() => handleMouseEnter(index)}
                   onMouseLeave={handleMouseLeave}
-                  whileHover={{
-                    y: -8,
-                    transition: { duration: 0.4, ease: [0.22, 1, 0.36, 1] }
+                  animate={{
+                    y: hoveredIndex === index ? -8 : 0,
+                  }}
+                  transition={{
+                    duration: 0.5,
+                    ease: [0.22, 1, 0.36, 1],
                   }}
                   className={`
                     relative overflow-hidden rounded-3xl bg-white border-2 border-black/5 cursor-pointer
-                    shadow-[0_4px_24px_rgba(0,0,0,0.06)] hover:shadow-[0_12px_48px_rgba(0,0,0,0.15)]
-                    transition-shadow duration-500
+                    shadow-[0_4px_24px_rgba(0,0,0,0.06)] hover:shadow-[0_12px_48px_rgba(227,27,35,0.15)]
+                    transition-shadow duration-700
                     ${product.width === 'wide' ? 'w-full md:w-[70%]' : 'w-full md:w-[50%]'}
                     ${index % 2 === 0 ? 'md:ml-0' : 'md:ml-auto'}
                     ${index === 1 ? 'md:-mt-32' : ''}
                     ${index === 3 ? 'md:-mt-28' : ''}
-                    min-h-[600px] md:min-h-[750px]
+                    min-h-[650px] md:min-h-[750px]
                     group
                   `}
                   style={{
@@ -256,7 +220,7 @@ export default function CollectionPage() {
                       animate={{
                         opacity: hoveredIndex === index ? 1 : 0.5,
                       }}
-                      transition={{ duration: 0.6 }}
+                      transition={{ duration: 0.7 }}
                     />
                     
                     {/* Liquid splash */}
@@ -264,17 +228,17 @@ export default function CollectionPage() {
                       className="absolute rounded-full blur-3xl"
                       initial={{ scale: 0, opacity: 0 }}
                       animate={{
-                        scale: hoveredIndex === index ? 3 : 0,
-                        opacity: hoveredIndex === index ? 0.15 : 0,
+                        scale: hoveredIndex === index ? 4 : 0,
+                        opacity: hoveredIndex === index ? 0.2 : 0,
                       }}
                       transition={{
-                        duration: 0.8,
+                        duration: 1,
                         ease: [0.22, 1, 0.36, 1],
                       }}
                       style={{
                         background: `radial-gradient(circle, ${product.dominant_note_color}, transparent 70%)`,
-                        width: '600px',
-                        height: '600px',
+                        width: '700px',
+                        height: '700px',
                         left: '50%',
                         top: '50%',
                         x: '-50%',
@@ -282,6 +246,17 @@ export default function CollectionPage() {
                         willChange: 'transform, opacity',
                         transform: 'translateZ(0)',
                       }}
+                    />
+
+                    {/* Ambient glow on hover */}
+                    <motion.div
+                      className="absolute inset-0"
+                      animate={{
+                        background: hoveredIndex === index 
+                          ? `radial-gradient(circle at center, ${product.dominant_note_color}10, transparent 80%)`
+                          : 'transparent',
+                      }}
+                      transition={{ duration: 0.7 }}
                     />
                   </div>
 
@@ -291,10 +266,11 @@ export default function CollectionPage() {
                     <motion.div
                       className="relative w-full md:w-1/2 flex items-center justify-center"
                       animate={{
-                        scale: hoveredIndex === index ? 1.05 : 1,
+                        scale: hoveredIndex === index ? 1.08 : 1,
+                        x: hoveredIndex === index ? 20 : 0,
                       }}
                       transition={{
-                        duration: 0.6,
+                        duration: 0.7,
                         ease: [0.22, 1, 0.36, 1],
                       }}
                       style={{
@@ -322,13 +298,18 @@ export default function CollectionPage() {
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
                         transition={{ duration: 0.6 }}
+                        className="space-y-4"
                       >
                         <motion.h2
                           data-product-name
-                          className="font-serif text-5xl md:text-7xl font-bold text-black leading-tight mb-4"
+                          className="font-serif text-5xl md:text-6xl lg:text-7xl font-bold text-black leading-tight"
+                          animate={{
+                            fontSize: hoveredIndex === index ? '5rem' : undefined,
+                          }}
+                          transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
                           style={{
-                            wordBreak: 'keep-all',
-                            whiteSpace: 'nowrap',
+                            wordBreak: 'normal',
+                            overflowWrap: 'normal',
                           }}
                         >
                           {product.name}
@@ -338,78 +319,67 @@ export default function CollectionPage() {
                         <motion.div
                           className="h-1 bg-red"
                           initial={{ width: 0 }}
-                          animate={{ width: hoveredIndex === index ? '100%' : '80px' }}
-                          transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+                          animate={{ 
+                            width: hoveredIndex === index ? '100%' : '100px',
+                            height: hoveredIndex === index ? '2px' : '1px',
+                          }}
+                          transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
                         />
                       </motion.div>
                       
-                      <p className="text-xl md:text-2xl text-black/70 leading-relaxed">
+                      <motion.p 
+                        className="text-lg md:text-xl lg:text-2xl text-black/70 leading-relaxed"
+                        animate={{
+                          opacity: hoveredIndex === index ? 1 : 0.8,
+                        }}
+                        transition={{ duration: 0.5 }}
+                      >
                         {product.description}
-                      </p>
+                      </motion.p>
                       
                       <div>
-                        <p className="text-6xl md:text-7xl font-bold text-red mb-6">
+                        <motion.p 
+                          className="text-5xl md:text-6xl lg:text-7xl font-bold text-red mb-6"
+                          animate={{
+                            scale: hoveredIndex === index ? 1.05 : 1,
+                          }}
+                          transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+                        >
                           {product.price}
-                        </p>
+                        </motion.p>
                       </div>
 
                       {/* Scent notes preview - Enhanced visibility */}
                       <motion.div
-                        className="flex flex-wrap gap-4"
+                        className="flex flex-wrap gap-3"
                         initial={{ opacity: 0, y: 20 }}
                         animate={{ 
-                          opacity: 1,
+                          opacity: hoveredIndex === index ? 1 : 0.9,
                           y: 0,
+                          gap: hoveredIndex === index ? '1rem' : '0.75rem',
                         }}
-                        transition={{ duration: 0.6, delay: 0.2 }}
+                        transition={{ duration: 0.6, delay: 0.1 }}
                       >
                         {['Top Notes', 'Heart Notes', 'Base Notes'].map((note, i) => (
                           <motion.span
                             key={note}
-                            className="px-6 py-3 text-base font-semibold border-2 border-black/20 rounded-full 
+                            className="px-5 py-2.5 text-sm md:text-base font-semibold border-2 border-black/20 rounded-full 
                                      bg-white shadow-md text-black"
-                            whileHover={{ 
-                              scale: 1.05, 
-                              borderColor: 'rgba(227, 27, 35, 0.5)',
-                              boxShadow: '0 4px 12px rgba(227, 27, 35, 0.2)',
+                            animate={{
+                              scale: hoveredIndex === index ? 1.05 : 1,
+                              borderColor: hoveredIndex === index ? 'rgba(227, 27, 35, 0.5)' : 'rgba(0, 0, 0, 0.2)',
+                              boxShadow: hoveredIndex === index ? '0 6px 16px rgba(227, 27, 35, 0.2)' : '0 2px 8px rgba(0, 0, 0, 0.1)',
                             }}
-                            transition={{ delay: i * 0.1 }}
+                            transition={{ 
+                              delay: hoveredIndex === index ? i * 0.1 : 0,
+                              duration: 0.4,
+                              ease: [0.22, 1, 0.36, 1]
+                            }}
                           >
                             {note}
                           </motion.span>
                         ))}
                       </motion.div>
-
-                      {/* Prompt 25: Magnetic Quick View Button */}
-                      <div className="relative h-32 flex items-center">
-                        <motion.div
-                          initial={{ opacity: 0, scale: 0.8 }}
-                          animate={{
-                            opacity: hoveredIndex === index ? 1 : 0,
-                            scale: hoveredIndex === index ? 1 : 0.8,
-                          }}
-                          transition={{ duration: 0.3 }}
-                          style={{
-                            x: magneticX,
-                            y: magneticY,
-                          }}
-                          className="relative"
-                        >
-                          <motion.button
-                            className="w-28 h-28 rounded-full bg-red text-white font-bold text-sm 
-                                     flex items-center justify-center shadow-2xl
-                                     border-2 border-white"
-                            whileHover={{ scale: 1.1 }}
-                            whileTap={{ scale: 0.95 }}
-                            style={{
-                              willChange: 'transform',
-                              transform: 'translateZ(0)',
-                            }}
-                          >
-                            Quick<br/>View
-                          </motion.button>
-                        </motion.div>
-                      </div>
                     </div>
                   </div>
 
